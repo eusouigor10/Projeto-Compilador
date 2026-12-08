@@ -1,5 +1,6 @@
 import sys
 from collections import Counter
+from semantico import AnalisadorSemantico
 
 from leitor import ler_arquivo
 from lexico import analisar as analisar_lexico
@@ -13,7 +14,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
 # Permite escolher o arquivo pela linha de comando: python main.py testes/arquivo.mc
 # Se nenhum arquivo for informado, usa o teste padrão abaixo.
-CAMINHO_TESTE = sys.argv[1] if len(sys.argv) > 1 else "testes/sem_if.mc"
+CAMINHO_TESTE = sys.argv[1] if len(sys.argv) > 1 else "testes/sem_duplicada.mc"
 
 # Evita erro de codificação ao imprimir acentos/conectores no terminal do Windows
 if hasattr(sys.stdout, "reconfigure"):
