@@ -116,7 +116,6 @@ class Parser:
             raise ErroSintatico(f"Erro sintático na linha {token.linha}: Código extra inesperado após o fim do programa.")
         return arvore
 
-    # <programa> ::= program <identificador> { { <declaração> } { <comando> } }
     def programa(self):
         self.consumir("PROGRAM")
         nome = self.consumir("IDENTIFICADOR").valor
@@ -125,14 +124,12 @@ class Parser:
         #lista para guardar as declarações
         declaracoes = []
 
-        # { <declaração> }
         while self.token_atual() and self.token_atual().tipo in ["INT", "BOOL"]:
             declaracoes.append(self.declaracao())
 
         #lista para guardar os comandos
         comandos = []
 
-        # { <comando> }
         while self.token_atual() and self.token_atual().tipo != "FECHA_CHAVES":
             comandos.append(self.comando())
 
@@ -143,7 +140,6 @@ class Parser:
 
 
     
-    # <declaração> ::= <tipo> <lista_identificadores> ;
     def declaracao(self):
         tipo_token = self.token_atual()
 
@@ -167,7 +163,6 @@ class Parser:
 
 
     
-    # <lista_identificadores> ::= <identificador> { , <identificador> }
     def lista_identificadores(self):
         return [t.valor for t in self.lista_tokens_identificadores()]
 
@@ -208,7 +203,6 @@ class Parser:
             )
 
     
-    # <atribuição> ::= <identificador> = <expressão> ;
     def atribuicao(self):
         tok = self.consumir("IDENTIFICADOR")
         self.consumir("ATRIBUICAO")
@@ -222,7 +216,6 @@ class Parser:
         )
 
     
-    # <leitura> ::= read ( <lista_identificadores> ) ;
     def leitura(self):
         tok = self.consumir("READ")
         self.consumir("ABRE_PARENTESES")
@@ -239,7 +232,6 @@ class Parser:
         )
 
     
-    # <escrita> ::= write ( <lista_expressoes> ) ;
     def escrita(self):
         tok = self.consumir("WRITE")
         self.consumir("ABRE_PARENTESES")
@@ -280,7 +272,6 @@ class Parser:
         return Bloco(comandos)
 
     
-    # <lista_expressoes> ::= <expressão> { , <expressão> }
     def lista_expressoes(self):
         expressoes = [self.expressao()]
 
@@ -347,7 +338,6 @@ class Parser:
         return esquerda
 
     
-    # <termo> ::= <fator> { (* | /) <fator> }
     def termo(self):
         esquerda = self.fator()
 
@@ -359,8 +349,6 @@ class Parser:
         return esquerda
 
     
-    # <fator> ::= <identificador> | <número> | true | false
-    #          | ( <expressão> ) | ! <fator> | - <fator>
     def fator(self):
         tok = self.token_atual()
 
@@ -396,4 +384,4 @@ class Parser:
             raise ErroSintatico(
                 f"Erro sintático na linha {tok.linha}: "
                 f"Fator de expressão inválido '{tok.valor}'."
-            )
+            )

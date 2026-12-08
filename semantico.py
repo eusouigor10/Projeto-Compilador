@@ -14,18 +14,13 @@ from sintatico import (
 )
 from tabela_simbolos import TabelaSimbolos
 
-
-# "Tipo" especial devolvido quando uma expressão já tem erro.
-# Serve para não gerar erros em cascata: o erro é reportado uma única vez,
-# no ponto onde aconteceu, e quem está acima apenas repassa ERRO adiante.
 ERRO = "erro"
 
 # Regras de tipos dos operadores da MiniC
-OPERADORES_ARITMETICOS = ["+", "-", "*", "/"]     # int, int -> int
-OPERADORES_RELACIONAIS = ["<", "<=", ">", ">="]   # int, int -> bool
-OPERADORES_IGUALDADE = ["==", "!="]               # mesmo tipo -> bool
-OPERADORES_LOGICOS = ["&&", "||"]                 # bool, bool -> bool
-
+OPERADORES_ARITMETICOS = ["+", "-", "*", "/"]     
+OPERADORES_RELACIONAIS = ["<", "<=", ">", ">="]   
+OPERADORES_IGUALDADE = ["==", "!="]               
+OPERADORES_LOGICOS = ["&&", "||"]                 
 
 class AnalisadorSemantico:
     """Percorre a AST gerada pelo parser verificando declarações e tipos.
@@ -44,7 +39,7 @@ class AnalisadorSemantico:
         else:
             self.erros.append(f"Erro semântico: {mensagem}")
 
-    # Ponto de entrada: recebe o nó Programa e devolve a lista de erros
+    #recebe o nó Programa e devolve a lista de erros
     def analisar(self, programa: Programa):
         for declaracao in programa.declaracoes:
             self.verificar_declaracao(declaracao)
@@ -54,11 +49,7 @@ class AnalisadorSemantico:
 
         return self.erros
 
-    # ------------------------------------------------------------------
     # DECLARAÇÕES
-    # ------------------------------------------------------------------
-
-    # <declaração> ::= <tipo> <lista_identificadores> ;
     # Cada identificador é inserido na tabela de símbolos com o seu tipo.
     # A tabela lança ValueError se a variável já tiver sido declarada.
     def verificar_declaracao(self, declaracao: Declaracao):
@@ -74,9 +65,7 @@ class AnalisadorSemantico:
                     linha,
                 )
 
-    # ------------------------------------------------------------------
     # COMANDOS
-    # ------------------------------------------------------------------
 
     def verificar_comando(self, comando):
         if isinstance(comando, Atribuicao):
@@ -90,7 +79,6 @@ class AnalisadorSemantico:
         elif isinstance(comando, Bloco):
             self.verificar_bloco(comando)
 
-    # <atribuição> ::= <identificador> = <expressão> ;
     # A variável precisa existir e o tipo da expressão precisa ser igual ao dela.
     def verificar_atribuicao(self, atribuicao: Atribuicao):
         variavel_existe = self.tabela.existe(atribuicao.identificador)
@@ -117,7 +105,6 @@ class AnalisadorSemantico:
                 atribuicao.linha,
             )
 
-    # <leitura> ::= read ( <lista_identificadores> ) ;
     # O read armazena valores em variáveis, então cada identificador precisa
     # estar declarado (int ou bool).
     
@@ -134,14 +121,12 @@ class AnalisadorSemantico:
                     linha,
                 )
 
-    # <escrita> ::= write ( <lista_expressoes> ) ;
     # Cada expressão precisa ser válida (variáveis declaradas e tipos corretos).
     # Podem ser escritos valores int ou bool.
     def verificar_escrita(self, escrita: Escrita):
         for expressao in escrita.expressoes:
             self.tipo_expressao(expressao)
 
-    # <condicional> ::= if ( <expressão> ) <bloco> [ else <bloco> ]
     # A condição precisa ser do tipo bool.
     def verificar_condicional(self, condicional: Condicional):
         tipo_condicao = self.tipo_expressao(condicional.condicao)
@@ -157,14 +142,12 @@ class AnalisadorSemantico:
         if condicional.bloco_senao is not None:
             self.verificar_bloco(condicional.bloco_senao)
 
-    # <bloco> ::= { { <comando> } }
     def verificar_bloco(self, bloco: Bloco):
         for comando in bloco.comandos:
             self.verificar_comando(comando)
 
-    # ------------------------------------------------------------------
-    # EXPRESSÕES: cada método devolve o TIPO da expressão ("int", "bool" ou ERRO)
-    # ------------------------------------------------------------------
+
+    # EXPRESSÕES
 
     def tipo_expressao(self, expressao):
         if isinstance(expressao, Numero):
@@ -195,8 +178,6 @@ class AnalisadorSemantico:
 
         return self.tabela.obter_tipo(identificador.nome)
 
-    # ! <fator>  -> exige bool, resulta em bool
-    # - <fator>  -> exige int,  resulta em int
     def tipo_unario(self, unario: Unario):
         tipo_operando = self.tipo_expressao(unario.operando)
         tipo_esperado = "bool" if unario.operador == "!" else "int"
@@ -252,8 +233,6 @@ class AnalisadorSemantico:
             binario.linha,
         )
         return ERRO
-
-    # ------------------------------------------------------------------
 
     @staticmethod
     def _linha_da_lista(linhas, indice, padrao=0):
