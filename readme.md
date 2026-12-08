@@ -1,100 +1,72 @@
-# Compilador MiniC (Etapa 1) — Análise Léxica, Sintática e AST
+# Compilador MiniC
 
-Este repositório contém a implementação da **Parte 1** do projeto prático da disciplina de **Compiladores** (Prof. Paulo Roberto de Oliveira). O objetivo desta etapa é construir um compilador simplificado para a linguagem **MiniC**, cobrindo a análise léxica, a análise sintática e a construção da Árvore Sintática Abstrata (AST).
-
----
-
-## Sobre a Linguagem MiniC
-
-A **MiniC** é uma linguagem de programação simplificada com sintaxe inspirada na linguagem C.
-
-- **Tipos suportados:** `int` e `bool` (com literais `true` e `false`).
-- **Palavras reservadas:** `program`, `int`, `bool`, `if`, `else`, `read`, `write`, `true`, `false`.
-- **Operadores:**
-  - **Aritméticos:** `+`, `-`, `*`, `/`
-  - **Relacionais:** `<`, `<=`, `>`, `>=`, `==`, `!=`
-  - **Lógicos:** `&&`, `||`, `!`
-  - **Atribuição:** `=`
-- **Delimitadores:** `(`, `)`, `{`, `}`, `;`, `,`
-- **Particularidades:** Diferencia maiúsculas de minúsculas (_case-sensitive_), não possui vetores/funções/loops nesta versão, e exige declarações de variáveis antes dos comandos.
-
----
+Projeto desenvolvido em Python para a implementação de um compilador simplificado da linguagem **MiniC**, contemplando análise léxica, sintática e semântica, além da construção e visualização da Árvore Sintática Abstrata (AST).
 
 ## Arquitetura do Projeto
 
-O projeto foi modularizado em Python sem o uso de dependências externas para garantir clareza pedagógica e facilitar a extensão para as próximas etapas (análise semântica e geração de código intermediário).
-
 ```text
 .
-├── main.py                 # Ponto de entrada do compilador
-├── leitor.py               # Módulo responsável pela leitura de arquivos-fonte
-├── lexico.py               # Analisador Léxico (Lexer)
-├── sintatico.py            # Analisador Sintático (Parser) e definição dos Nós da AST
-├── util.py                 # Mapeamento de tokens, palavras reservadas e exceções
-├── visualizador_ast.py     # Renderizador hierárquico da AST em formato textual
-└── testes/                 # Arquivos com programas de teste em MiniC
+├── main.py                 # Integração das etapas
+├── leitor.py               # Leitura do código-fonte
+├── lexico.py               # Análise léxica
+├── sintatico.py            # Análise sintática e construção da AST
+├── semantico.py            # Análise semântica
+├── tabela_simbolos.py      # Tabela de símbolos
+├── util.py                 # Tokens e definições da linguagem
+├── visualizador_ast.py     # Visualização da AST
+├── gramatica_minic.txt     # Gramática da MiniC
+└── testes/                 # Arquivos de entrada
 ```
-
----
 
 ## Como Executar
 
-### Pré-requisitos
+**Pré-requisito:** Python 3.10 ou superior. Não são necessárias bibliotecas externas.
 
-- **Python 3.10+** instalado na máquina.
-
-### Passo a Passo
-
-1. **Clone o repositório:**
+1. Clone o repositório:
 
    ```bash
-   git clone https://github.com/seu-usuario/compilador-minic.git
-   cd compilador-minic
+   git clone https://github.com/eusouigor10/Projeto-Compilador.git
    ```
 
-2. **Execute o compilador com um dos arquivos de programa da pasta de testes:**
+2. Acesse a pasta:
+
+   ```bash
+   cd Projeto-Compilador
+   ```
+
+3. Execute o compilador:
+
    ```bash
    python main.py
    ```
 
----
+## Etapas de Compilação
 
-## Relatório Técnico de Implementação
+**1. Análise Léxica**
 
-### 1. Análise Léxica (`lexico.py` / `util.py`)
+Identifica os elementos do código-fonte, como palavras reservadas, identificadores, números, operadores e delimitadores, gerando uma sequência de tokens.
 
-O **Analisador Léxico** realiza uma varredura sequencial sobre a string do código-fonte e converte o fluxo de caracteres em uma lista de objetos `Token`.
+**2. Análise Sintática**
 
-- **Tokens e Operadores Compostos:** Trata operadores simples e de dois caracteres (`==`, `<=`, `>=`, `!=`, `&&`, `||`) verificando o próximo caractere.
-- **Gestão de Espaços e Linhas:** Espaços em branco e tabulações são ignorados, enquanto quebras de linha (`\n`) incrementam o contador de linhas para garantir mensagens de erro precisas.
-- **Tratamento de Erros:** Dispara a exceção `ErroLexico` com a indicação da linha caso um caractere inválido seja encontrado.
+Verifica se a sequência de tokens respeita a gramática da MiniC, utilizando a técnica de descida recursiva.
 
-### 2. Análise Sintática (`sintatico.py`)
+**3. Construção da AST**
 
-O **Analisador Sintático** foi construído utilizando a técnica **Descendente Recursiva** (`Parser`), validando se a sequência de tokens está em conformidade com a gramática da linguagem MiniC.
+Constrói a Árvore Sintática Abstrata, representando a estrutura do programa por meio de nós específicos. A árvore também pode ser visualizada de forma hierárquica no terminal.
 
-- **Precedência de Operadores:** Garantida através da hierarquia de métodos de expressões: `expressao_logica` -> `expressao_and` -> `expressao_relacional` -> `expressao_aritmetica` -> `termo` -> `fator`.
-- **Tratamento de Erros:** Lança exceções `ErroSintatico` detalhadas indicando a linha, o token recebido e o símbolo esperado.
+**4. Análise Semântica**
 
-### 3. Construção da AST (`sintatico.py` & `visualizador_ast.py`)
+Verifica a consistência semântica do programa por meio de uma tabela de símbolos, que armazena as variáveis declaradas e seus respectivos tipos.
 
-A **Árvore Sintática Abstrata (AST)** é gerada simultaneamente à análise sintática:
+São verificadas:
 
-- **Nós Tipados:** Utiliza `dataclasses` em Python (`Programa`, `Declaracao`, `Atribuicao`, `Condicional`, `Binario`, `Unario`, etc.).
-- **Limpeza Sintática:** Símbolos estruturais e delimitadores como `;`, `{`, `}`, `(` e `)` são descartados na AST, preservando apenas a semântica do programa para as fases seguintes.
-- **Visualização:** O módulo `visualizador_ast.py` imprime a árvore de forma limpa e visual no terminal utilizando conectores de caracteres (`├──`, `└──`).
+- Declarações duplicadas e uso de variáveis não declaradas.
+- Compatibilidade de tipos nas atribuições.
+- Tipos dos operandos em expressões aritméticas, relacionais e lógicas.
+- Condições booleanas nos comandos `if`.
+- Uso correto dos comandos `read` e `write`.
 
----
-
-## Estrutura de Testes
-
-Os testes incluem programas MiniC cobrindo:
-
-- Programas válidos com expressões aritméticas, condicionais e E/S (`read`/`write`).
-- Tratamento de falhas por **Erros Léxicos** (caracteres não reconhecidos).
-- Tratamento de falhas por **Erros Sintáticos** (estruturas malformadas).
-
----
+Os erros semânticos são apresentados com mensagens descritivas e indicação da linha correspondente, sempre que possível.
 
 ## Autores
 

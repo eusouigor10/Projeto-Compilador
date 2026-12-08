@@ -119,8 +119,7 @@ class AnalisadorSemantico:
 
     # <leitura> ::= read ( <lista_identificadores> ) ;
     # O read armazena valores em variáveis, então cada identificador precisa
-    # estar declarado (int ou bool). Repetir a mesma variável no mesmo read
-    # também é sinalizado, pois o primeiro valor lido seria descartado.
+    # estar declarado (int ou bool).
     
     def verificar_leitura(self, leitura: Leitura):
         for indice, nome in enumerate(leitura.identificadores):
