@@ -6,7 +6,10 @@ from lexico import analisar as analisar_lexico
 from sintatico import Parser
 from util import ErroLexico, ErroSintatico
 from visualizador_ast import imprimir_ast
-from semantico import AnalisadorSemantico
+
+import sys
+import io
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
 # Permite escolher o arquivo pela linha de comando: python main.py testes/arquivo.mc
 # Se nenhum arquivo for informado, usa o teste padrão abaixo.
